@@ -1,16 +1,16 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-hhKW7TUw.css",
+    "file": "assets/app-DJMUrqZd.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/theme-neon.css": {
-    "file": "assets/theme-neon-D1l0MP3g.css",
+    "file": "assets/theme-neon-Dn7Gp9cx.css",
     "src": "resources/css/theme-neon.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-QWzr4fTH.js",
+    "file": "assets/app-BucWY2mp.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

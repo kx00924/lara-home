@@ -8,9 +8,10 @@
 @endphp
 
 @section('content')
-{{-- Outer scope: row selection. Inner scope: the edit modal; `editing` holds the slug of the item being edited (routes bind by slug), or 'new'. --}}
+{{-- Outer scope: row selection. Inner scope: the edit modal; `editing` holds the slug of the item being edited (routes bind by slug). --}}
 <div x-data="bulkTable()">
-<div x-data="{ editing: null, form: @js($empty), open(item) { this.editing = item ? item.slug : 'new'; this.form = item ? { ...item } : @js($empty); } }" @keydown.escape.window="editing = null">
+{{-- `isNew` is a separate flag: a slug such as "new" must never be mistaken for "create a new item". --}}
+<div x-data="{ editing: null, isNew: false, form: @js($empty), open(item) { this.isNew = !item; this.editing = item ? item.slug : '__new__'; this.form = item ? { ...item } : @js($empty); } }" @keydown.escape.window="editing = null">
     <p class="mb-5 text-sm text-ink-muted">{{ $label['hint'] }}</p>
     <div class="mb-5 flex flex-wrap items-center gap-3">
         <form method="GET" class="flex min-w-[240px] flex-1 items-center gap-2 rounded-pill border border-line bg-surface px-4 py-2 sm:max-w-sm"><x-icon name="search" size="15" class="text-ink-faint" /><input name="q" value="{{ $q }}" placeholder="Search {{ strtolower($label['many']) }}…" class="w-full bg-transparent text-sm outline-none"></form>
@@ -70,10 +71,10 @@
 
     {{-- Modal --}}
     <div x-cloak x-show="editing" x-transition.opacity class="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-6" @click.self="editing = null">
-        <form :action="editing === 'new' ? @js(route($base.'.store')) : @js(url('admin/'.$kind)) + '/' + encodeURIComponent(editing)" method="POST" class="max-h-[92vh] w-full overflow-y-auto rounded-t-xl3 bg-surface p-6 shadow-lift sm:max-w-lg sm:rounded-xl3">
+        <form :action="isNew ? @js(route($base.'.store')) : @js(url('admin/'.$kind)) + '/' + encodeURIComponent(editing)" method="POST" class="max-h-[92vh] w-full overflow-y-auto rounded-t-xl3 bg-surface p-6 shadow-lift sm:max-w-lg sm:rounded-xl3">
             @csrf
-            <template x-if="editing !== 'new'"><input type="hidden" name="_method" value="PUT"></template>
-            <div class="mb-4 flex items-center justify-between"><h3 class="text-xl" x-text="editing === 'new' ? 'New {{ $label['one'] }}' : 'Edit {{ $label['one'] }}'"></h3><button type="button" @click="editing = null" class="rounded-full p-2 text-ink-faint hover:bg-surface-2 hover:text-ink"><x-icon name="x" size="18" /></button></div>
+            <template x-if="!isNew"><input type="hidden" name="_method" value="PUT"></template>
+            <div class="mb-4 flex items-center justify-between"><h3 class="text-xl" x-text="isNew ? 'New {{ $label['one'] }}' : 'Edit {{ $label['one'] }}'"></h3><button type="button" @click="editing = null" class="rounded-full p-2 text-ink-faint hover:bg-surface-2 hover:text-ink"><x-icon name="x" size="18" /></button></div>
             <div class="space-y-4">
                 <x-field label="Name"><input name="name" x-model="form.name" required class="input"></x-field>
                 <x-field label="Description"><textarea name="description" x-model="form.description" class="input"></textarea></x-field>

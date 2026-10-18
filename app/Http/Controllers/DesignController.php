@@ -79,23 +79,10 @@ class DesignController extends Controller
             'categories' => Category::active()->withCount(['designs' => $published])->get(),
             'rooms' => RoomType::active()->withCount(['designs' => $published])->get(),
             'floorPlans' => FloorPlan::active()->withCount(['designs' => $published])->get(),
-            'sizes' => $this->sizeBuckets(),
+            'sizes' => Design::sizeBuckets(),
             'tags' => $this->popularTags(),
             'title' => $this->pageTitle($filters),
         ]);
-    }
-
-    /**
-     * Floor-area buckets (90, 100, 110 …) with the number of published designs in each.
-     *
-     * @return array<int, int>
-     */
-    private function sizeBuckets(): array
-    {
-        // Whole-home sizes start at 10 m²; smaller values are single-room areas and get no bucket.
-        return Design::published()->where('area_sqm', '>=', 10)->pluck('area_sqm')
-            ->map(fn ($a) => intdiv((int) $a, 10) * 10)
-            ->countBy()->sortKeys()->all();
     }
 
     public function show(Request $request, Design $design)

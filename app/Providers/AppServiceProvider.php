@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Http\Middleware\SetLocale;
 use App\Models\Category;
+use App\Models\Design;
+use App\Models\FloorPlan;
 use App\Models\RoomType;
 use App\Models\Setting;
 use Illuminate\Pagination\Paginator;
@@ -28,11 +30,14 @@ class AppServiceProvider extends ServiceProvider
             $request = app()->bound('request') ? request() : null;
             $shared = $request?->attributes->get('view.shared');
             if ($shared === null) {
-                $shared = ['site' => Setting::DEFAULTS, 'navCategories' => collect(), 'navRooms' => collect(), 'locales' => SetLocale::LOCALES];
+                $shared = ['site' => Setting::DEFAULTS, 'navCategories' => collect(), 'navRooms' => collect(), 'navFloorPlans' => collect(), 'navSizes' => [], 'locales' => SetLocale::LOCALES];
                 if (Schema::hasTable('settings')) {
+                    $published = fn ($q) => $q->where('published', true);
                     $shared['site'] = array_merge(Setting::DEFAULTS, Setting::allValues());
-                    $shared['navCategories'] = Category::active()->withCount(['designs' => fn ($q) => $q->where('published', true)])->get();
-                    $shared['navRooms'] = RoomType::active()->withCount(['designs' => fn ($q) => $q->where('published', true)])->get();
+                    $shared['navCategories'] = Category::active()->withCount(['designs' => $published])->get();
+                    $shared['navRooms'] = RoomType::active()->withCount(['designs' => $published])->get();
+                    $shared['navFloorPlans'] = Schema::hasTable('floor_plans') ? FloorPlan::active()->withCount(['designs' => $published])->get() : collect();
+                    $shared['navSizes'] = Design::sizeBuckets();
                 }
                 $request?->attributes->set('view.shared', $shared);
             }

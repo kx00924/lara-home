@@ -157,7 +157,7 @@
   .badge-danger { @apply border border-red-400/40 bg-red-400/10 text-red-300; }
   .badge-neutral { @apply border border-brand/15 bg-brand/[0.04] text-muted; }
 
-  .nav-link { @apply rounded-lg px-4 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-brand/5 hover:text-fg; }
+  .nav-link { @apply whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-brand/5 hover:text-fg; }
   .nav-link-active { @apply bg-brand/[0.06] text-brand-bright shadow-[inset_0_0_0_1px_rgb(34_211_238/0.25)]; }
   .table-base { @apply w-full text-sm; }
   .table-base th { @apply border-b border-brand/25 px-3 py-3 text-left font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-faint; }

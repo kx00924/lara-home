@@ -66,6 +66,19 @@ class Design extends Model
         return $q->whereHas('images', fn ($i) => $i->where('kind', DesignImage::KIND_PANORAMA));
     }
 
+    /**
+     * Floor-area buckets (90, 100, 110 …) with the number of published designs in each.
+     * Areas under 10 m² are single rooms, not homes, and get no bucket.
+     *
+     * @return array<int, int>
+     */
+    public static function sizeBuckets(): array
+    {
+        return static::published()->where('area_sqm', '>=', 10)->pluck('area_sqm')
+            ->map(fn ($a) => intdiv((int) $a, 10) * 10)
+            ->countBy()->sortKeys()->all();
+    }
+
     /** Size bucket (90, 100, 110 …) this design's floor area falls into, or null when unknown. */
     public function getSizeBucketAttribute(): ?int
     {

@@ -13,7 +13,7 @@
             <span class="font-serif text-xl font-medium tracking-tight">{{ $site['siteName'] }}</span>
         </a>
 
-        <nav class="hidden items-center gap-1 lg:flex" :class="{ '[&_.nav-link]:text-white/85 [&_.nav-link:hover]:bg-white/10 [&_.nav-link:hover]:text-white': {{ $isHome ? '(!scrolled && !open)' : 'false' }} }">
+        <nav class="hidden items-center gap-1 xl:flex" :class="{ '[&_.nav-link]:text-white/85 [&_.nav-link:hover]:bg-white/10 [&_.nav-link:hover]:text-white': {{ $isHome ? '(!scrolled && !open)' : 'false' }} }">
             <a href="{{ route('designs.index') }}" class="nav-link {{ request()->routeIs('designs.index') && !request()->query() ? 'nav-link-active' : '' }}">{{ __('ui.nav.designs') }}</a>
             <div class="relative">
                 <button @click="menu = menu === 'styles' ? null : 'styles'" class="nav-link inline-flex items-center gap-1">{{ __('ui.nav.styles') }} <x-icon name="chevron-down" size="14" /></button>
@@ -42,6 +42,32 @@
                     </div>
                 </div>
             </div>
+            @if($navFloorPlans->count())
+                <div class="relative">
+                    <button @click="menu = menu === 'plans' ? null : 'plans'" class="nav-link inline-flex items-center gap-1">{{ __('ui.filters.floor_plan') }} <x-icon name="chevron-down" size="14" /></button>
+                    <div x-cloak x-show="menu === 'plans'" x-transition.opacity class="absolute left-0 top-full mt-2 w-[420px] rounded-xl3 border border-line bg-surface p-3 text-ink shadow-lift">
+                        <div class="grid grid-cols-2 gap-1">
+                            @foreach($navFloorPlans as $fp)
+                                <a href="{{ route('designs.index', ['floorPlan' => $fp->slug]) }}" class="flex items-center gap-3 rounded-xl2 p-2 hover:bg-surface-2">
+                                    @if($fp->image)<img src="{{ thumb($fp->image, 200) }}" alt="" class="h-12 w-16 rounded-lg object-cover" loading="lazy">@else<span class="flex h-12 w-16 items-center justify-center rounded-lg bg-surface-2 text-ink-faint"><x-icon name="layout-grid" size="18" /></span>@endif
+                                    <span><span class="block text-sm font-medium">{{ $fp->name }}</span><span class="block text-xs text-ink-faint">{{ $fp->designs_count }} designs</span></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
+            @if(count($navSizes))
+                <div class="relative">
+                    <button @click="menu = menu === 'sizes' ? null : 'sizes'" class="nav-link inline-flex items-center gap-1">{{ __('ui.filters.size') }} <x-icon name="chevron-down" size="14" /></button>
+                    <div x-cloak x-show="menu === 'sizes'" x-transition.opacity class="absolute left-0 top-full mt-2 w-72 rounded-xl3 border border-line bg-surface p-3 text-ink shadow-lift">
+                        <p class="label">{{ __('ui.filters.size') }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($navSizes as $size => $n)<a href="{{ route('designs.index', ['size' => $size]) }}" class="chip">{{ $size }} m² <span class="opacity-60">{{ $n }}</span></a>@endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
             <a href="{{ route('designs.index', ['price' => 'free']) }}" class="nav-link">{{ __('ui.filters.free') }}</a>
             <a href="{{ route('designs.index', ['panorama' => 1]) }}" class="nav-link {{ request()->boolean('panorama') ? 'nav-link-active' : '' }}">{{ __('ui.nav.panorama') }}</a>
             <a href="{{ route('media.index', 'books') }}" class="nav-link {{ request()->is('books*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.books') }}</a>
@@ -70,7 +96,7 @@
             </template>
 
             @auth
-                <div class="relative hidden lg:block">
+                <div class="relative hidden xl:block">
                     <button @click="menu = menu === 'user' ? null : 'user'" class="ml-1 flex items-center gap-2 rounded-pill bg-surface-2/70 py-1.5 pl-1.5 pr-3 text-sm font-medium transition hover:bg-surface-2">
                         <span class="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-fg">{{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
                         {{ explode(' ', auth()->user()->name)[0] }}
@@ -84,12 +110,12 @@
                     </div>
                 </div>
             @else
-                <div class="ml-1 hidden items-center gap-1 lg:flex">
+                <div class="ml-1 hidden items-center gap-1 xl:flex">
                     <a href="{{ route('login') }}" class="nav-link">{{ __('ui.nav.login') }}</a>
                     <a href="{{ route('register') }}" class="btn-primary">{{ __('ui.nav.register') }}</a>
                 </div>
             @endauth
-            <button class="rounded-full p-2.5 lg:hidden" @click="open = !open" aria-label="Menu">
+            <button class="rounded-full p-2.5 xl:hidden" @click="open = !open" aria-label="Menu">
                 <span x-show="!open"><x-icon name="menu" size="20" /></span>
                 <span x-cloak x-show="open"><x-icon name="x" size="20" /></span>
             </button>
@@ -97,7 +123,7 @@
     </div>
 
     {{-- Mobile menu --}}
-    <div x-cloak x-show="open" x-transition.opacity class="border-t border-line bg-canvas px-4 py-4 text-ink lg:hidden">
+    <div x-cloak x-show="open" x-transition.opacity class="border-t border-line bg-canvas px-4 py-4 text-ink xl:hidden">
         <nav class="flex flex-col gap-1">
             <a href="{{ route('designs.index') }}" class="nav-link">{{ __('ui.nav.designs') }}</a>
             <a href="{{ route('designs.index', ['price' => 'free']) }}" class="nav-link">{{ __('ui.filters.free') }}</a>
@@ -109,6 +135,14 @@
             <div class="flex flex-wrap gap-2">@foreach($navCategories as $c)<a href="{{ route('designs.index', ['category' => $c->slug]) }}" class="chip">{{ $c->name }}</a>@endforeach</div>
             <p class="label mt-3">{{ __('ui.nav.rooms') }}</p>
             <div class="flex flex-wrap gap-2">@foreach($navRooms as $r)<a href="{{ route('designs.index', ['roomType' => $r->slug]) }}" class="chip">{{ $r->name }}</a>@endforeach</div>
+            @if($navFloorPlans->count())
+                <p class="label mt-3">{{ __('ui.filters.floor_plan') }}</p>
+                <div class="flex flex-wrap gap-2">@foreach($navFloorPlans as $fp)<a href="{{ route('designs.index', ['floorPlan' => $fp->slug]) }}" class="chip">{{ $fp->name }}</a>@endforeach</div>
+            @endif
+            @if(count($navSizes))
+                <p class="label mt-3">{{ __('ui.filters.size') }}</p>
+                <div class="flex flex-wrap gap-2">@foreach($navSizes as $size => $n)<a href="{{ route('designs.index', ['size' => $size]) }}" class="chip">{{ $size }} m²</a>@endforeach</div>
+            @endif
             <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                 @foreach($locales as $code => $label)<a href="{{ route('lang', $code) }}" class="chip {{ app()->getLocale() === $code ? 'chip-active' : '' }}">{{ $label }}</a>@endforeach
                 <button x-show="$store.theme.allowOverride" @click="$dispatch('open-theme')" class="chip"><x-icon name="palette" size="13" /> {{ __('ui.nav.customize') }}</button>

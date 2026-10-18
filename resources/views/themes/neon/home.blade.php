@@ -13,7 +13,7 @@
                 <div aria-hidden="true" class="absolute inset-0 -translate-x-3 translate-y-3 rounded-panel border border-brand/40 transition-transform duration-500 ease-out group-hover:-translate-x-1.5 group-hover:translate-y-1.5"></div>
                 <div class="relative overflow-hidden rounded-panel border border-brand/60 bg-panel shadow-panel">
                     @php $slides = array_values(array_filter((array) ($site['heroImages'] ?? []))) ?: array_values(array_filter([$site['heroImage']])); @endphp
-                    <div class="relative aspect-[4/3] w-full sm:aspect-[5/4]" x-data="heroSlides({{ count($slides) }})" @mouseenter="paused = true" @mouseleave="paused = false">
+                    <div class="relative aspect-[4/3] w-full sm:aspect-[5/4]" x-data="heroSlides({{ count($slides) }})">
                         @foreach($slides as $i => $src)
                             <img src="{{ thumb($src, 1400) }}" alt="" class="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.03]" :class="active === {{ $i }} ? 'opacity-100' : 'opacity-0'" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
                         @endforeach

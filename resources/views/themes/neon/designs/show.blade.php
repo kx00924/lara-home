@@ -37,6 +37,7 @@
                 <div class="relative overflow-hidden rounded-panel border border-brand/60 bg-panel shadow-panel">
                     <img src="{{ thumb($cover, 1600) }}" alt="{{ $design->title }}" class="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" fetchpriority="high">
                     <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-canvas/70 via-transparent to-brand/[0.08]"></div>
+                    @if($design->label?->image)<img src="{{ $design->label->image }}" alt="{{ $design->label->name }}" title="{{ $design->label->name }}" class="absolute right-4 top-4 z-10 max-h-11 w-auto drop-shadow-lg">@endif
                     <span aria-hidden="true" class="pointer-events-none absolute left-4 top-4 size-6 border-l-2 border-t-2 border-brand/70"></span>
                     <span aria-hidden="true" class="pointer-events-none absolute bottom-4 right-4 size-6 border-b-2 border-r-2 border-brand/70"></span>
                     <span class="absolute left-5 bottom-5 flex gap-2">

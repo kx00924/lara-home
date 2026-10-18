@@ -33,6 +33,7 @@
                 @else<span class="badge badge-glass"><x-icon name="lock" size="11" /> {{ price($design->price) }}</span>@endif
                 @if($design->featured)<span class="badge badge-accent"><x-icon name="sparkles" size="11" /> Pick</span>@endif
             </div>
+            @if($design->label?->image)<img src="{{ $design->label->image }}" alt="{{ $design->label->name }}" title="{{ $design->label->name }}" class="absolute right-4 top-4 max-h-11 w-auto drop-shadow-lg">@endif
         </div>
     </section>
 

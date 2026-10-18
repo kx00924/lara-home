@@ -52,7 +52,11 @@ class FloorPlanLabelHeroTest extends TestCase
         $plan = FloorPlan::where('slug', 'penthouse')->firstOrFail();
         $this->actingAs($admin)->put(route('admin.floor-plans.update', $plan), ['name' => 'Penthouse', 'description' => 'Top floor', 'is_active' => 1])->assertSessionHas('success', 'Floor plan saved.');
 
-        $this->actingAs($admin)->get(route('admin.labels.index'))->assertOk()->assertSee('Image labels')->assertSee('/images/labels/new.svg', false);
+        $this->actingAs($admin)->get(route('admin.labels.index'))->assertOk()->assertSee('Image labels')->assertSee('/images/labels/new.svg', false)
+            ->assertSee('isNew ?', false)->assertDontSee("editing === 'new'", false); // the label slugged "new" must open as an edit, not a create
+        $new = Label::where('slug', 'new')->firstOrFail();
+        $this->actingAs($admin)->put(route('admin.labels.update', $new), ['name' => 'New', 'image' => $new->image, 'description' => 'Fresh arrivals', 'is_active' => 1])->assertSessionHas('success', 'Label saved.');
+        $this->assertSame('Fresh arrivals', $new->fresh()->description);
         $this->actingAs($admin)->post(route('admin.labels.store'), ['name' => 'Limited'])->assertSessionHasErrors('image', null, 'default', 'labels need badge artwork');
         $this->actingAs($admin)->post(route('admin.labels.store'), ['name' => 'Limited', 'image' => '/images/labels/new.svg', 'is_active' => 1])->assertSessionHas('success', 'Label created.');
         $label = Label::where('slug', 'limited')->firstOrFail();
@@ -88,7 +92,16 @@ class FloorPlanLabelHeroTest extends TestCase
         $this->assertSame(['Tour house'], $page->viewData('designs')->pluck('title')->all());
         $this->get(route('home'))->assertOk()->assertSee(route('designs.index', ['panorama' => 1]), false);
         $this->get(route('home', ['theme' => 'neon']))->assertOk()->assertSee(route('designs.index', ['panorama' => 1]), false);
-        $this->get(route('designs.show', $small))->assertOk()->assertSee('2 bedroom')->assertSee('92 m²');
+        $this->get(route('designs.show', $small))->assertOk()->assertSee('2 bedroom')->assertSee('92 m²')->assertSee('/images/labels/new.svg', false);
+        $this->get(route('designs.show', ['design' => $small, 'theme' => 'neon']))->assertOk()->assertSee('/images/labels/new.svg', false);
+
+        // The header offers floor plans and sizes as menus, like styles and rooms, in both themes.
+        foreach (['default', 'neon'] as $theme) {
+            $this->get(route('home', ['theme' => $theme]))->assertOk()
+                ->assertSee("menu === 'plans'", false)->assertSee("menu === 'sizes'", false)
+                ->assertSee(route('designs.index', ['floorPlan' => '2-bedroom']), false)
+                ->assertSee(route('designs.index', ['size' => 120]), false);
+        }
     }
 
     public function test_hero_shows_one_image_static_and_several_as_a_slideshow(): void

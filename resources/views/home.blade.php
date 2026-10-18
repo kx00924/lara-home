@@ -3,7 +3,7 @@
 @section('content')
     {{-- Hero: one image stays static, several play as a slideshow --}}
     @php $slides = array_values(array_filter((array) ($site['heroImages'] ?? []))) ?: array_values(array_filter([$site['heroImage']])); @endphp
-    <section class="relative flex min-h-[92vh] items-end overflow-hidden text-white" x-data="heroSlides({{ count($slides) }})" @mouseenter="paused = true" @mouseleave="paused = false">
+    <section class="relative flex min-h-[92vh] items-end overflow-hidden text-white" x-data="heroSlides({{ count($slides) }})">
         @foreach($slides as $i => $src)
             <img src="{{ $src }}" alt="" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out" :class="active === {{ $i }} ? 'opacity-100' : 'opacity-0'" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
         @endforeach

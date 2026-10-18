@@ -561,10 +561,12 @@ Alpine.data('bulkTable', () => ({
 }));
 
 /* ---------------- Landing hero slideshow: static with one image, auto-playing with more ---------------- */
+// Keeps sliding regardless of hover; clicking a dot jumps there and the timer restarts from that slide.
 Alpine.data('heroSlides', (count, interval = 6000) => ({
-    active: 0, count, paused: false,
-    init() { if (this.count > 1) setInterval(() => { if (!this.paused) this.active = (this.active + 1) % this.count; }, interval); },
-    go(i) { this.active = i; },
+    active: 0, count, timer: null,
+    init() { this.start(); },
+    start() { clearInterval(this.timer); if (this.count > 1) this.timer = setInterval(() => { this.active = (this.active + 1) % this.count; }, interval); },
+    go(i) { this.active = i; this.start(); },
 }));
 
 /* ---------------- "Download all images": fetch the zip with progress, then save it ---------------- */

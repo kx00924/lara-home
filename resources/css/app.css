@@ -95,7 +95,7 @@
   .chip { @apply inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-accent/50 hover:text-ink; }
   .chip-active { @apply border-accent bg-accent-soft text-accent; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-accent; }
-  .nav-link { @apply rounded-pill px-3 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink; }
+  .nav-link { @apply whitespace-nowrap rounded-pill px-3 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink; }
   .nav-link-active { @apply bg-surface-2 text-ink; }
   .badge { @apply inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider; }
   .badge-free { @apply bg-emerald-500/15 text-emerald-600 dark:text-emerald-400; }
