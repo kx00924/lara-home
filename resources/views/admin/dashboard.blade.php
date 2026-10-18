@@ -125,7 +125,7 @@
             <ul class="divide-y divide-line">
                 @forelse($recentOrders as $o)
                     <li class="flex items-center gap-3 py-3 text-sm">
-                        <div class="min-w-0 flex-1"><p class="truncate font-medium">{{ $o->design?->title ?? 'Deleted design' }}</p><p class="text-xs text-ink-faint">{{ $o->user?->name }} · {{ $o->created_at->format('M j, Y') }}</p></div>
+                        <div class="min-w-0 flex-1"><p class="truncate font-medium">{{ $o->item_title }}</p><p class="text-xs text-ink-faint">{{ $o->user?->name }} · {{ $o->created_at->format('M j, Y') }}</p></div>
                         <span>{{ price($o->amount) }}</span>
                         <span class="badge {{ ['paid' => 'badge-free', 'pending' => 'badge-warn', 'failed' => 'badge-danger', 'refunded' => 'badge-neutral'][$o->status] }}">{{ $o->status }}</span>
                     </li>

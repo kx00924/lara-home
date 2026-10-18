@@ -15,8 +15,8 @@ class HomeController extends Controller
         return view('home', [
             'categories' => Category::active()->withCount(['designs' => $published])->get(),
             'rooms' => RoomType::active()->withCount(['designs' => $published])->get(),
-            'trending' => Design::published()->trending()->with(['category', 'roomType'])->limit(8)->get(),
-            'featured' => Design::published()->where('featured', true)->trending()->with(['category', 'roomType'])->limit(3)->get(),
+            'trending' => Design::published()->trending()->with(['category', 'roomType', 'label'])->limit(8)->get(),
+            'featured' => Design::published()->where('featured', true)->trending()->with(['category', 'roomType', 'label'])->limit(3)->get(),
         ]);
     }
 }

@@ -30,6 +30,11 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function designRequests(): HasMany
+    {
+        return $this->hasMany(DesignRequest::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -38,11 +43,16 @@ class User extends Authenticatable
     /** Designs this user has paid for (design ids). */
     public function unlockedDesignIds(): array
     {
-        return $this->orders()->where('status', 'paid')->pluck('design_id')->all();
+        return $this->orders()->where('status', 'paid')->whereNotNull('design_id')->pluck('design_id')->all();
     }
 
     public function owns(Design $design): bool
     {
         return $this->orders()->where('design_id', $design->id)->where('status', 'paid')->exists();
+    }
+
+    public function ownsMedia(MediaItem $item): bool
+    {
+        return $this->orders()->where('media_item_id', $item->id)->where('status', 'paid')->exists();
     }
 }

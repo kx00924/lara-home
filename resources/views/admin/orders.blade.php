@@ -38,8 +38,8 @@
                             <td class="font-mono text-xs text-ink-faint">#{{ $o->id }}</td>
                             <td><p class="font-medium">{{ $o->user?->name ?? '—' }}</p><p class="text-xs text-ink-faint">{{ $o->user?->email }}</p></td>
                             <td><div class="flex items-center gap-2">
-                                @if($o->design?->cover)<button type="button" @click="$dispatch('open-image', { url: @js($o->design->cover), title: @js($o->design->title) })" class="h-9 w-12 shrink-0 overflow-hidden rounded-md transition hover:ring-2 hover:ring-accent/50" aria-label="View image"><img src="{{ thumb($o->design->cover, 120) }}" alt="" class="h-full w-full object-cover"></button>@endif
-                                <span class="max-w-[220px] truncate">{{ $o->design?->title ?? 'Deleted design' }}</span>
+                                @if($o->item_cover)<button type="button" @click="$dispatch('open-image', { url: @js($o->item_cover), title: @js($o->item_title) })" class="h-9 w-12 shrink-0 overflow-hidden rounded-md transition hover:ring-2 hover:ring-accent/50" aria-label="View image"><img src="{{ thumb($o->item_cover, 120) }}" alt="" class="h-full w-full object-cover"></button>@endif
+                                <span class="max-w-[220px] truncate">{{ $o->item_title }}@if($o->media_item_id) <span class="badge badge-neutral !text-[10px]">{{ $o->mediaItem?->type ?? 'item' }}</span>@endif</span>
                             </div></td>
                             <td>{{ price($o->amount) }}</td>
                             <td class="text-xs uppercase text-ink-muted">{{ $o->provider }}</td>

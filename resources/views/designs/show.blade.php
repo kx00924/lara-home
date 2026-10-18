@@ -43,7 +43,8 @@
             <p class="mt-4 text-lg text-ink-muted">{{ $design->summary }}</p>
             <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted">
                 <span class="inline-flex items-center gap-1.5"><x-icon name="user" size="15" /> {{ $design->designer }}</span>
-                @if($design->area_sqm)<span class="inline-flex items-center gap-1.5"><x-icon name="ruler" size="15" /> {{ $design->area_sqm }} m²</span>@endif
+                @if($design->floorPlan)<a href="{{ route('designs.index', ['floorPlan' => $design->floorPlan->slug]) }}" class="inline-flex items-center gap-1.5 hover:text-ink"><x-icon name="layout-grid" size="15" /> {{ $design->floorPlan->name }}</a>@endif
+                @if($design->area_sqm)<a href="{{ route('designs.index', ['size' => $design->size_bucket]) }}" class="inline-flex items-center gap-1.5 hover:text-ink"><x-icon name="ruler" size="15" /> {{ $design->area_sqm }} m²</a>@endif
                 <span class="inline-flex items-center gap-1.5"><x-icon name="images" size="15" /> {{ $design->images->count() }} {{ __('ui.design.images') }}</span>
                 <span class="inline-flex items-center gap-1.5"><x-icon name="eye" size="15" /> {{ compact_number($design->views) }} {{ __('ui.design.views') }}</span>
             </div>

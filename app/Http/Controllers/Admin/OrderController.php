@@ -67,7 +67,7 @@ class OrderController extends Controller
     private function deleteOrder(Order $order): void
     {
         if ($order->status === 'paid') {
-            $order->design()->decrement('purchases');
+            $order->unmarkPaid();
         }
         $order->delete();
     }
@@ -86,7 +86,7 @@ class OrderController extends Controller
         }
         $order->update(['status' => $status]);
         if ($prev === 'paid') {
-            $order->design()->decrement('purchases');
+            $order->unmarkPaid();
         }
     }
 }

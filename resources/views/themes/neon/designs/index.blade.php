@@ -2,7 +2,7 @@
 @section('title', $title)
 
 @php
-    $activeCount = count($filters['category']) + count($filters['roomType']) + count($filters['tag']) + ($filters['price'] ? 1 : 0) + ($filters['featured'] ? 1 : 0);
+    $activeCount = count($filters['category']) + count($filters['roomType']) + count($filters['floorPlan']) + count($filters['tag']) + ($filters['price'] ? 1 : 0) + ($filters['featured'] ? 1 : 0) + ($filters['size'] ? 1 : 0) + ($filters['panorama'] ? 1 : 0);
     $url = fn (array $patch) => route('designs.index', array_filter(array_merge(request()->except('page'), $patch), fn ($v) => $v !== '' && $v !== null && $v !== []));
     $toggle = function (string $key, string $slug) use ($filters, $url) {
         $cur = $filters[$key];
@@ -33,10 +33,25 @@
             <a href="{{ $url(['roomType' => '']) }}" class="pill {{ !$filters['roomType'] ? 'pill-active' : '' }}">{{ __('ui.filters.all') }}</a>
             @foreach($rooms as $r)<a href="{{ $toggle('roomType', $r->slug) }}" class="pill {{ in_array($r->slug, $filters['roomType']) ? 'pill-active' : '' }}">{{ $r->name }} <span class="font-mono text-[0.7rem] opacity-75">{{ $r->designs_count }}</span></a>@endforeach
         </div>
+        @if($floorPlans->count())
+            <div class="mb-5 flex flex-wrap items-center gap-2.5" role="tablist" aria-label="{{ __('ui.filters.floor_plan') }}">
+                <span class="mr-1 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-faint">{{ __('ui.filters.floor_plan') }}</span>
+                <a href="{{ $url(['floorPlan' => '']) }}" class="pill {{ !$filters['floorPlan'] ? 'pill-active' : '' }}">{{ __('ui.filters.all') }}</a>
+                @foreach($floorPlans as $fp)<a href="{{ $toggle('floorPlan', $fp->slug) }}" class="pill {{ in_array($fp->slug, $filters['floorPlan']) ? 'pill-active' : '' }}">{{ $fp->name }} <span class="font-mono text-[0.7rem] opacity-75">{{ $fp->designs_count }}</span></a>@endforeach
+            </div>
+        @endif
+        @if(count($sizes))
+            <div class="mb-5 flex flex-wrap items-center gap-2.5" role="tablist" aria-label="{{ __('ui.filters.size') }}">
+                <span class="mr-1 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-faint">{{ __('ui.filters.size') }}</span>
+                <a href="{{ $url(['size' => '']) }}" class="pill {{ !$filters['size'] ? 'pill-active' : '' }}">{{ __('ui.filters.all') }}</a>
+                @foreach($sizes as $size => $n)<a href="{{ $url(['size' => $size]) }}" class="pill {{ $filters['size'] === (int) $size ? 'pill-active' : '' }}">{{ $size }} m² <span class="font-mono text-[0.7rem] opacity-75">{{ $n }}</span></a>@endforeach
+            </div>
+        @endif
         <div class="mb-9 flex flex-wrap items-center justify-between gap-4 border-t border-brand/15 pt-5">
             <div class="flex flex-wrap items-center gap-2.5">
                 <span class="mr-1 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-faint">{{ __('ui.filters.price') }}</span>
                 @foreach([['', __('ui.filters.all')], ['free', __('ui.filters.free')], ['paid', __('ui.filters.paid')]] as [$v, $l])<a href="{{ $url(['price' => $v]) }}" class="pill {{ $filters['price'] === $v ? 'pill-active' : '' }}">{{ $l }}</a>@endforeach
+                <a href="{{ $url(['panorama' => $filters['panorama'] ? '' : 1]) }}" class="pill {{ $filters['panorama'] ? 'pill-active' : '' }}"><x-icon name="view360" size="12" /> {{ __('ui.filters.panorama') }}</a>
                 @foreach($filters['tag'] as $s)<a href="{{ $toggle('tag', $s) }}" class="pill pill-active">#{{ $s }} <x-icon name="x" size="12" /></a>@endforeach
                 @if($activeCount)<a href="{{ route('designs.index', array_filter(['q' => $filters['q']])) }}" class="pill"><x-icon name="x" size="12" /> {{ __('ui.filters.clear') }}</a>@endif
             </div>

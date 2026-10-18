@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class, ApplyTheme::class]);
         $middleware->alias(['admin' => EnsureAdmin::class]);
+        // Guests come back to the page they wanted (custom order form, checkout …) after signing in.
+        $middleware->redirectGuestsTo(fn ($request) => route('login', $request->isMethod('GET') ? ['next' => $request->fullUrl()] : []));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

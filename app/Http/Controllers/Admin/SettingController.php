@@ -13,7 +13,7 @@ class SettingController extends Controller
     public function edit(Request $request)
     {
         return view('admin.settings', [
-            's' => Setting::allValues(),
+            's' => array_merge(Setting::DEFAULTS, Setting::allValues()),
             'fonts' => self::FONTS,
             'themes' => available_themes(),
             'tab' => in_array($request->query('tab'), ['branding', 'theme', 'commerce']) ? $request->query('tab') : 'branding',
@@ -28,6 +28,8 @@ class SettingController extends Controller
             'heroTitle' => ['nullable', 'string', 'max:120'],
             'heroSubtitle' => ['nullable', 'string', 'max:500'],
             'heroImage' => ['nullable', 'string', 'max:1000'],
+            'heroImages' => ['nullable', 'array', 'max:12'],
+            'heroImages.*' => ['nullable', 'string', 'max:1000'],
             'heroCtaText' => ['nullable', 'string', 'max:40'],
             'announcement' => ['nullable', 'string', 'max:200'],
             'footerText' => ['nullable', 'string', 'max:200'],
@@ -56,6 +58,7 @@ class SettingController extends Controller
             'toastInfoColor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
         ]);
         $data = array_map(fn ($v) => $v ?? '', $data);
+        $data['heroImages'] = array_values(array_filter(array_map(fn ($v) => trim((string) $v), (array) ($data['heroImages'] ?? [])), fn ($v) => $v !== ''));
         $data['allowUserThemeOverride'] = $request->boolean('allowUserThemeOverride');
         $data['borderRadius'] = (int) (($data['borderRadius'] ?? null) ?: 16);
         $data['currency'] = strtoupper(($data['currency'] ?? null) ?: 'USD');

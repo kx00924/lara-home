@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Design;
+use App\Models\FloorPlan;
 use App\Models\RoomType;
 use App\Support\LocalImage;
 use Illuminate\Http\Request;
@@ -29,14 +30,26 @@ class DesignController extends Controller
             'tag' => array_filter(explode(',', (string) $request->query('tag', ''))),
             'sort' => in_array($request->query('sort'), self::SORTS) ? $request->query('sort') : 'trending',
             'featured' => $request->boolean('featured'),
+            'floorPlan' => array_filter(explode(',', (string) $request->query('floorPlan', ''))),
+            'size' => max(0, (int) $request->query('size', 0)), // size bucket: 90 means 90–99 m²
+            'panorama' => $request->boolean('panorama'),
         ];
 
-        $query = Design::published()->with(['category', 'roomType'])->search($filters['q']);
+        $query = Design::published()->with(['category', 'roomType', 'label', 'floorPlan'])->search($filters['q']);
         if ($filters['category']) {
             $query->whereHas('category', fn ($q) => $q->whereIn('slug', $filters['category']));
         }
         if ($filters['roomType']) {
             $query->whereHas('roomType', fn ($q) => $q->whereIn('slug', $filters['roomType']));
+        }
+        if ($filters['floorPlan']) {
+            $query->whereHas('floorPlan', fn ($q) => $q->whereIn('slug', $filters['floorPlan']));
+        }
+        if ($filters['size']) {
+            $query->whereBetween('area_sqm', [$filters['size'], $filters['size'] + 9]);
+        }
+        if ($filters['panorama']) {
+            $query->withPanorama();
         }
         if ($filters['price'] === 'free') {
             $query->where('price', '<=', 0);
@@ -65,9 +78,24 @@ class DesignController extends Controller
             'filters' => $filters,
             'categories' => Category::active()->withCount(['designs' => $published])->get(),
             'rooms' => RoomType::active()->withCount(['designs' => $published])->get(),
+            'floorPlans' => FloorPlan::active()->withCount(['designs' => $published])->get(),
+            'sizes' => $this->sizeBuckets(),
             'tags' => $this->popularTags(),
             'title' => $this->pageTitle($filters),
         ]);
+    }
+
+    /**
+     * Floor-area buckets (90, 100, 110 …) with the number of published designs in each.
+     *
+     * @return array<int, int>
+     */
+    private function sizeBuckets(): array
+    {
+        // Whole-home sizes start at 10 m²; smaller values are single-room areas and get no bucket.
+        return Design::published()->where('area_sqm', '>=', 10)->pluck('area_sqm')
+            ->map(fn ($a) => intdiv((int) $a, 10) * 10)
+            ->countBy()->sortKeys()->all();
     }
 
     public function show(Request $request, Design $design)
@@ -233,6 +261,15 @@ class DesignController extends Controller
         }
         if ($c || $r) {
             return $c ?: $r;
+        }
+        if ($f['panorama']) {
+            return __('ui.designs.panorama_title');
+        }
+        if (count($f['floorPlan']) === 1 && ($plan = FloorPlan::where('slug', $f['floorPlan'][0])->value('name'))) {
+            return $f['size'] ? "$plan · {$f['size']} m²" : $plan;
+        }
+        if ($f['size']) {
+            return __('ui.designs.size_title', ['size' => $f['size']]);
         }
         if ($f['price'] === 'free') {
             return __('ui.designs.free_title');

@@ -22,12 +22,16 @@
         ['admin.designs.index', 'images', 'Designs', 'admin.designs.*'],
         ['admin.categories.index', 'layout-grid', 'Design styles', 'admin.categories.*'],
         ['admin.room-types.index', 'door', 'Room types', 'admin.room-types.*'],
+        ['admin.floor-plans.index', 'ruler', 'Floor plans', 'admin.floor-plans.*'],
+        ['admin.labels.index', 'tag', 'Image labels', 'admin.labels.*'],
+        ['admin.media.index', 'book', 'Books & videos', 'admin.media.*|admin.media-categories.*'],
         ['admin.orders.index', 'receipt', 'Orders', 'admin.orders.*'],
+        ['admin.requests.index', 'clipboard', 'Custom orders', 'admin.requests.*|admin.request-options.*'],
         ['admin.users.index', 'users', 'Customers', 'admin.users.*'],
         ['admin.themes.index', 'palette', 'Themes', 'admin.themes.*'],
         ['admin.settings.edit', 'settings', 'Site settings', 'admin.settings.*'],
     ];
-    $current = collect($nav)->first(fn ($n) => request()->routeIs($n[3]));
+    $current = collect($nav)->first(fn ($n) => request()->routeIs(...explode('|', $n[3])));
 @endphp
 <div class="flex min-h-screen bg-canvas" x-data="{ open: false }">
     <aside class="hidden w-64 shrink-0 flex-col border-r border-line bg-surface p-5 lg:flex">

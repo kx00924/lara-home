@@ -36,6 +36,24 @@
             <x-field label="Button text" name="heroCtaText"><input name="heroCtaText" x-model="f.heroCtaText" class="input"></x-field>
             <x-image-input name="heroImage" model="f.heroImage" label="Hero image" hint="Large landscape photo behind the landing headline." />
             <template x-if="f.heroImage"><img :src="f.heroImage" alt="" class="aspect-[3/1] w-full rounded-xl2 object-cover"></template>
+            <div>
+                <div class="flex items-center justify-between"><span class="label">Hero slideshow images</span><button type="button" @click="f.heroImages.push('')" class="text-xs text-accent hover:underline">+ Add image</button></div>
+                <p class="mb-3 text-xs text-ink-faint">Optional. Two or more images turn the landing hero into a slideshow that plays by itself; a single image stays static. Leave the list empty to use the hero image above.</p>
+                <div class="space-y-3">
+                    <template x-for="(img, i) in f.heroImages" :key="i">
+                        <div class="flex items-start gap-2 rounded-xl2 border border-line p-3">
+                            <span class="mt-7 grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold" x-text="i + 1"></span>
+                            <x-image-input name="heroImages[]" model="f.heroImages[i]" label="Slide" class="min-w-0 flex-1" />
+                            <div class="flex shrink-0 flex-col gap-1 pt-6">
+                                <button type="button" @click="if (i > 0) f.heroImages.splice(i - 1, 2, f.heroImages[i], f.heroImages[i - 1])" :disabled="i === 0" class="rounded-lg p-1.5 text-ink-faint hover:bg-surface-2 disabled:opacity-30" aria-label="Move up"><x-icon name="chevron-up" size="14" /></button>
+                                <button type="button" @click="if (i < f.heroImages.length - 1) f.heroImages.splice(i, 2, f.heroImages[i + 1], f.heroImages[i])" :disabled="i === f.heroImages.length - 1" class="rounded-lg p-1.5 text-ink-faint hover:bg-surface-2 disabled:opacity-30" aria-label="Move down"><x-icon name="chevron-down" size="14" /></button>
+                                <button type="button" @click="f.heroImages.splice(i, 1)" class="rounded-lg p-1.5 text-ink-faint hover:bg-red-500/10 hover:text-red-500" aria-label="Remove"><x-icon name="trash" size="14" /></button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <p x-show="!f.heroImages.length" class="rounded-xl2 border border-dashed border-line px-4 py-3 text-center text-xs text-ink-faint">No slideshow images. The single hero image above is used.</p>
+            </div>
             <div class="grid grid-cols-3 gap-3">
                 <x-field label="Stat: designs"><input name="statDesigns" x-model="f.statDesigns" class="input"></x-field>
                 <x-field label="Stat: designers"><input name="statDesigners" x-model="f.statDesigners" class="input"></x-field>

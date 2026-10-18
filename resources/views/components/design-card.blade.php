@@ -14,6 +14,7 @@
             @endif
             @if($design->featured)<span class="badge badge-accent">Pick</span>@endif
         </div>
+        @if($design->label?->image)<img src="{{ $design->label->image }}" alt="{{ $design->label->name }}" title="{{ $design->label->name }}" class="absolute right-3 top-3 max-h-9 w-auto drop-shadow-lg">@endif
         <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
             <div class="min-w-0">
                 <p class="truncate text-[11px] font-medium uppercase tracking-wider text-white/75">{{ $design->roomType?->name }} · {{ $design->category?->name }}</p>

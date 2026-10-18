@@ -4,7 +4,7 @@
 @section('content')
     <x-page-hero :eyebrow="__('ui.dash.title')" :title="'Hello, '.explode(' ', auth()->user()->name)[0].'.'" :subtitle="$purchases->count().' '.mb_strtolower(__('ui.dash.purchases')).' · member since '.auth()->user()->created_at->format('M j, Y')">
         <div class="flex flex-wrap gap-2.5" role="tablist">
-            @foreach([['purchases', 'images', __('ui.dash.purchases')], ['orders', 'receipt', 'Orders'], ['profile', 'user', __('ui.dash.profile')]] as [$k, $icon, $label])
+            @foreach([['purchases', 'images', __('ui.dash.purchases')], ['orders', 'receipt', 'Orders'], ['requests', 'clipboard', __('ui.requests.tab')], ['profile', 'user', __('ui.dash.profile')]] as [$k, $icon, $label])
                 <a href="{{ route('dashboard', ['tab' => $k]) }}" class="pill {{ $tab === $k ? 'pill-active' : '' }}" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}"><x-icon :name="$icon" size="14" /> {{ $label }}</a>
             @endforeach
         </div>
@@ -31,22 +31,29 @@
             @if($tab === 'purchases')
                 @if($purchases->count())
                     <div class="grid gap-[22px] sm:grid-cols-2">@foreach($purchases as $d)<x-design-card :design="$d" owned />@endforeach</div>
-                @else
+                @endif
+                @if($mediaPurchases->count())
+                    <h2 class="mb-5 {{ $purchases->count() ? 'mt-12' : '' }} text-[1.3rem]">{{ __('ui.media.purchases') }}</h2>
+                    <div class="grid grid-cols-2 gap-[22px] lg:grid-cols-3">@foreach($mediaPurchases as $m)<x-media-card :item="$m" owned />@endforeach</div>
+                @endif
+                @if(!$purchases->count() && !$mediaPurchases->count())
                     <div class="card-static px-8 py-16 text-center"><span class="icon-tile mx-auto mb-4 size-14"><x-icon name="images" size="24" /></span><h3 class="text-[1.3rem]">{{ __('ui.dash.empty') }}</h3><a href="{{ route('designs.index', ['price' => 'paid']) }}" class="btn-primary mt-6">{{ __('ui.nav.designs') }}</a></div>
                 @endif
             @elseif($tab === 'orders')
                 <div class="card-static overflow-x-auto">
                     <table class="table-base">
-                        <thead><tr><th>Design</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                        <thead><tr><th>Item</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                             @forelse($orders as $o)
-                                <tr><td class="font-medium">{{ $o->design?->title }}</td><td class="font-mono text-[0.78rem] text-muted">{{ $o->created_at->format('Y-m-d') }}</td><td class="font-mono">{{ price($o->amount) }}</td><td><span class="badge {{ ['paid' => 'badge-free', 'pending' => 'badge-warn', 'failed' => 'badge-danger', 'refunded' => 'badge-neutral'][$o->status] }}">{{ $o->status }}</span></td><td class="text-right">@if($o->status === 'pending')<a href="{{ route('checkout.show', $o) }}" class="text-sm text-brand-bright hover:underline">Complete</a>@elseif($o->design)<a href="{{ route('designs.show', $o->design) }}" class="text-sm text-brand-bright hover:underline">Open</a>@endif</td></tr>
+                                <tr><td class="font-medium">{{ $o->item_title }}</td><td class="font-mono text-[0.78rem] text-muted">{{ $o->created_at->format('Y-m-d') }}</td><td class="font-mono">{{ price($o->amount) }}</td><td><span class="badge {{ ['paid' => 'badge-free', 'pending' => 'badge-warn', 'failed' => 'badge-danger', 'refunded' => 'badge-neutral'][$o->status] }}">{{ $o->status }}</span></td><td class="text-right">@if($o->status === 'pending')<a href="{{ route('checkout.show', $o) }}" class="text-sm text-brand-bright hover:underline">Complete</a>@elseif($o->item_url)<a href="{{ $o->item_url }}" class="text-sm text-brand-bright hover:underline">Open</a>@endif</td></tr>
                             @empty
                                 <tr><td colspan="5" class="py-10 text-center text-muted">No orders yet.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+            @elseif($tab === 'requests')
+                @include('requests.partials.list')
             @else
                 <form method="POST" action="{{ route('dashboard.profile') }}" class="card-static space-y-[18px] px-[22px] py-7 sm:px-[34px] sm:py-9">
                     @csrf @method('PUT')

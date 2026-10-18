@@ -34,6 +34,7 @@
     @include('partials.theme-drawer')
     @include('partials.toasts')
     @include('partials.confirm-dialog')
+    @include('partials.image-lightbox')
     @stack('scripts')
 </body>
 </html>

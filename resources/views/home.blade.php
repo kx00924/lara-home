@@ -1,10 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- Hero --}}
-    <section class="relative flex min-h-[92vh] items-end overflow-hidden text-white">
-        <img src="{{ $site['heroImage'] }}" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
+    {{-- Hero: one image stays static, several play as a slideshow --}}
+    @php $slides = array_values(array_filter((array) ($site['heroImages'] ?? []))) ?: array_values(array_filter([$site['heroImage']])); @endphp
+    <section class="relative flex min-h-[92vh] items-end overflow-hidden text-white" x-data="heroSlides({{ count($slides) }})" @mouseenter="paused = true" @mouseleave="paused = false">
+        @foreach($slides as $i => $src)
+            <img src="{{ $src }}" alt="" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out" :class="active === {{ $i }} ? 'opacity-100' : 'opacity-0'" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+        @endforeach
         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25"></div>
+        @if(count($slides) > 1)
+            <div class="absolute right-4 top-24 z-20 flex gap-1.5 sm:right-8" role="tablist" aria-label="Hero slides">
+                @foreach($slides as $i => $src)<button type="button" @click="go({{ $i }})" class="h-1.5 rounded-full bg-white/50 transition-all" :class="active === {{ $i }} ? 'w-7 !bg-white' : 'w-3 hover:bg-white/80'" aria-label="Slide {{ $i + 1 }}"></button>@endforeach
+            </div>
+        @endif
         <div class="container-page relative pb-16 pt-40 sm:pb-24">
             <p class="eyebrow mb-4 !text-white/80 animate-rise">{{ $site['tagline'] }}</p>
             <h1 class="max-w-4xl text-balance text-5xl font-medium leading-[1.05] sm:text-7xl animate-rise" style="animation-delay:80ms">{{ $site['heroTitle'] }}</h1>

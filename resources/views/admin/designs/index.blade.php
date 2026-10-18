@@ -37,10 +37,15 @@
                             <td class="text-xs text-ink-faint">{{ $designs->firstItem() + $loop->index }}</td>
                             <td>
                                 <div class="flex items-center gap-3">
-                                    <button type="button" @click="$dispatch('open-image', { url: @js($d->cover), title: @js($d->title) })" class="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-2 transition hover:ring-2 hover:ring-accent/50" aria-label="View image">
+                                    <button type="button" @click="$dispatch('open-image', { url: @js($d->cover), title: @js($d->title) })" class="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-2 transition hover:ring-2 hover:ring-accent/50" aria-label="View image">
                                         <img src="{{ thumb($d->cover, 160) }}" alt="" class="h-full w-full object-cover">
+                                        @if($d->label?->image)<img src="{{ $d->label->image }}" alt="" class="absolute right-0.5 top-0.5 max-h-4 w-auto drop-shadow">@endif
                                     </button>
-                                    <div class="min-w-0"><a href="{{ route('admin.designs.edit', $d) }}" class="block max-w-[260px] truncate font-medium hover:text-accent">{{ $d->title }}</a><p class="text-xs text-ink-faint">{{ $d->designer }} · /{{ $d->slug }}</p></div>
+                                    <div class="min-w-0">
+                                        <a href="{{ route('admin.designs.edit', $d) }}" class="block max-w-[260px] truncate font-medium hover:text-accent">{{ $d->title }}</a>
+                                        <p class="text-xs text-ink-faint">{{ $d->designer }} · /{{ $d->slug }}</p>
+                                        @if($d->label || $d->floorPlan)<p class="mt-0.5 flex flex-wrap gap-1 text-[10px] uppercase tracking-wider text-ink-faint">@if($d->label)<span class="badge badge-accent !text-[10px]">{{ $d->label->name }}</span>@endif @if($d->floorPlan)<span class="badge badge-neutral !text-[10px]">{{ $d->floorPlan->name }}</span>@endif</p>@endif
+                                    </div>
                                 </div>
                             </td>
                             <td class="text-ink-muted">{{ $d->category?->name }}<br><span class="text-xs">{{ $d->roomType?->name }}</span></td>

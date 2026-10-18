@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 class Design extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'summary', 'description', 'category_id', 'room_type_id', 'tags', 'colors',
+        'title', 'slug', 'summary', 'description', 'category_id', 'room_type_id', 'floor_plan_id', 'label_id', 'tags', 'colors',
         'price', 'currency', 'cover_image', 'designer', 'area_sqm', 'floors', 'featured', 'published',
         'views', 'purchases', 'likes', 'trending_score',
     ];
@@ -45,9 +45,31 @@ class Design extends Model
         return $this->belongsTo(RoomType::class);
     }
 
+    public function floorPlan(): BelongsTo
+    {
+        return $this->belongsTo(FloorPlan::class);
+    }
+
+    public function label(): BelongsTo
+    {
+        return $this->belongsTo(Label::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(DesignImage::class)->orderBy('sort_order');
+    }
+
+    /** Designs that have at least one 360° panorama in the gallery. */
+    public function scopeWithPanorama(Builder $q): Builder
+    {
+        return $q->whereHas('images', fn ($i) => $i->where('kind', DesignImage::KIND_PANORAMA));
+    }
+
+    /** Size bucket (90, 100, 110 …) this design's floor area falls into, or null when unknown. */
+    public function getSizeBucketAttribute(): ?int
+    {
+        return $this->area_sqm > 0 ? intdiv((int) $this->area_sqm, 10) * 10 : null;
     }
 
     public function orders(): HasMany

@@ -9,13 +9,15 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $tab = in_array($request->query('tab'), ['purchases', 'orders', 'profile', 'appearance']) ? $request->query('tab') : 'purchases';
-        $orders = $request->user()->orders()->with(['design.category', 'design.roomType'])->latest()->get();
+        $tab = in_array($request->query('tab'), ['purchases', 'orders', 'requests', 'profile', 'appearance']) ? $request->query('tab') : 'purchases';
+        $orders = $request->user()->orders()->with(['design.category', 'design.roomType', 'design.label', 'mediaItem.category'])->latest()->get();
 
         return view('dashboard', [
             'tab' => $tab,
             'orders' => $orders,
             'purchases' => $orders->where('status', 'paid')->pluck('design')->filter()->unique('id'),
+            'mediaPurchases' => $orders->where('status', 'paid')->pluck('mediaItem')->filter()->unique('id'),
+            'requests' => $request->user()->designRequests()->withCount('files')->latest()->get(),
         ]);
     }
 

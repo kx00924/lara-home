@@ -560,6 +560,13 @@ Alpine.data('bulkTable', () => ({
     },
 }));
 
+/* ---------------- Landing hero slideshow: static with one image, auto-playing with more ---------------- */
+Alpine.data('heroSlides', (count, interval = 6000) => ({
+    active: 0, count, paused: false,
+    init() { if (this.count > 1) setInterval(() => { if (!this.paused) this.active = (this.active + 1) % this.count; }, interval); },
+    go(i) { this.active = i; },
+}));
+
 /* ---------------- "Download all images": fetch the zip with progress, then save it ---------------- */
 // A plain link gives no feedback while the server builds the zip, so the button fetches it itself:
 // spinner while the server prepares the file, a percentage while it streams, then the save dialog.
@@ -638,6 +645,33 @@ Alpine.data('datepicker', (initial = '', max = '', min = '') => ({
     pick(day) { if (day.disabled) return; this.value = day.iso; this.open = false; },
     today() { const t = ymd(new Date()); if (!(this.max && t > this.max)) { this.value = t; this.showMonthOf(t); } this.open = false; },
     clear() { this.value = ''; this.open = false; },
+}));
+
+/* ---------------- Large file upload with progress (books / videos) ---------------- */
+Alpine.data('mediaFileUpload', (url) => ({
+    busy: false, percent: 0,
+    send(file) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            const fd = new FormData();
+            fd.append('file', file);
+            xhr.open('POST', url);
+            xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name=csrf-token]').content);
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.upload.onprogress = (e) => { if (e.lengthComputable) this.percent = Math.round((e.loaded / e.total) * 100); };
+            xhr.onload = () => {
+                this.busy = false;
+                let j = {};
+                try { j = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+                if (xhr.status >= 200 && xhr.status < 300) resolve(j);
+                else reject(new Error(j.message || (xhr.status === 413 ? 'The file is larger than the server allows (check upload_max_filesize / post_max_size).' : 'Upload failed')));
+            };
+            xhr.onerror = () => { this.busy = false; reject(new Error('Upload failed. Check your connection and the server upload limits.')); };
+            this.busy = true;
+            this.percent = 0;
+            xhr.send(fd);
+        });
+    },
 }));
 
 /* ---------------- Single-image upload field (admin forms) ---------------- */

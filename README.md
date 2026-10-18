@@ -145,6 +145,22 @@ theme previews and activation, the admin Themes page and the seeder.
   pick light / dark / system mode, accent, text and background colour, heading font, text
   size and corner radius. Languages: English and Simplified Chinese (EN / ZH).
 
+- **Floor plans & sizes**: every design can belong to a floor plan (Studio, 2 bedroom, Duplex …);
+  the catalogue filters by plan and by size bucket (90, 100, 110 m² …) from `area_sqm`.
+- **Panorama** menu entry: only designs with a 360° tour (`/designs?panorama=1`).
+- **Image labels**: admin-managed badge artwork (New, Discount, Trending, Suggested …) pinned
+  on design cards; default SVG badges live in `public/images/labels/`.
+- **Books & videos** (`/books`, `/videos`): PDF / video files uploaded by the admin, with their own
+  categories and prices. Free items open directly; paid ones unlock through the same checkout as
+  designs. Files live on the private disk (`storage/app/private/media`) and stream through
+  `/books/{slug}/file` (video seeking supported) only for visitors who may open them.
+- **Custom design orders** (`/custom-orders/new`, signed-in customers): room photos, a furniture
+  layout photo, reference images, admin-managed select fields (Budget, Style, Timeline …), notes
+  and a contact ID. Orders are numbered per customer; the admin reviews them under *Custom
+  orders*, uploads result files and a note, and the customer sees the result in My Studio.
+- **Landing hero slideshow**: several hero images in Site settings play automatically; a single
+  image stays static.
+
 **Admin panel** (`/admin`)
 - Dashboard: revenue chart, orders, new customers, views, catalogue mix, top designs and
   recent orders, filtered by period (last 7 / 30 days, this week / month / year, or a
@@ -164,7 +180,12 @@ theme previews and activation, the admin Themes page and the seeder.
   uploading. Drag to move, resize from the corners or edges, and use the presets Free, 1:1,
   4:3, 3:2, 16:9 and 2:1 · 360° (panoramas are locked to 2:1). Crops are made at full
   resolution and saved as a new file; the original is never overwritten.
-- Design styles and room types CRUD.
+- Design styles, room types, floor plans and image labels CRUD (one shared taxonomy screen).
+- Books & videos: CRUD with a large-file upload (progress bar, up to 1 GB; raise
+  `upload_max_filesize` / `post_max_size` in php.ini accordingly), media categories per type,
+  active / featured toggles and bulk actions.
+- Custom orders: list with status filter, detail page with the customer's photos and choices,
+  result upload; the form's select fields and options are managed under *Form options*.
 - Orders (status changes) and customers (role, active, delete).
 - Themes: preview any theme for your own session, or activate it for all visitors.
 - Site settings: branding, hero (upload or URL), announcement, theme defaults (colours,

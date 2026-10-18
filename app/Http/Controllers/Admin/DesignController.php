@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Design;
 use App\Models\DesignImage;
+use App\Models\FloorPlan;
+use App\Models\Label;
 use App\Models\RoomType;
 use App\Support\LocalImage;
 use Illuminate\Http\Request;
@@ -22,7 +24,7 @@ class DesignController extends Controller
     public function index(Request $request)
     {
         $list = $this->listOptions($request, ['title', 'price', 'images_count', 'views', 'purchases', 'likes', 'published', 'featured', 'created_at'], 'created_at', 'desc');
-        $designs = Design::with(['category', 'roomType'])->withCount('images')
+        $designs = Design::with(['category', 'roomType', 'label', 'floorPlan'])->withCount('images')
             ->search($request->query('q'))
             ->orderBy($list['sort'], $list['dir'])->orderByDesc('id')
             ->paginate($list['perPage'])
@@ -49,6 +51,8 @@ class DesignController extends Controller
             'design' => $design,
             'categories' => Category::orderBy('sort_order')->orderBy('name')->get(),
             'rooms' => RoomType::orderBy('sort_order')->orderBy('name')->get(),
+            'floorPlans' => FloorPlan::orderBy('sort_order')->orderBy('name')->get(),
+            'labels' => Label::orderBy('sort_order')->orderBy('name')->get(),
             'angles' => self::ANGLES,
             'images' => $design->exists ? $design->images->map(fn ($i) => $i->only('id', 'url', 'kind', 'floor', 'pano_yaw', 'pano_pitch', 'pano_fov', 'title', 'description', 'angle'))->values() : collect(),
             'floors' => $design->exists ? $design->floorNames() : ['Ground floor'],
@@ -105,6 +109,8 @@ class DesignController extends Controller
             'description' => ['nullable', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
             'room_type_id' => ['required', 'exists:room_types,id'],
+            'floor_plan_id' => ['nullable', 'exists:floor_plans,id'],
+            'label_id' => ['nullable', 'exists:labels,id'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'tags' => ['nullable', 'string'],
             'colors' => ['nullable', 'string'],
@@ -145,6 +151,8 @@ class DesignController extends Controller
                 'description' => $data['description'] ?? '',
                 'category_id' => $data['category_id'],
                 'room_type_id' => $data['room_type_id'],
+                'floor_plan_id' => ($data['floor_plan_id'] ?? null) ?: null,
+                'label_id' => ($data['label_id'] ?? null) ?: null,
                 'price' => (float) ($data['price'] ?? 0),
                 'tags' => collect(explode(',', $data['tags'] ?? ''))->map(fn ($t) => strtolower(trim($t)))->filter()->unique()->values()->all(),
                 'colors' => collect(explode(',', $data['colors'] ?? ''))->map(fn ($t) => trim($t))->filter()->values()->all(),

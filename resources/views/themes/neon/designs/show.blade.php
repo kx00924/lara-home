@@ -59,7 +59,7 @@
                 <div class="flex items-baseline justify-between"><span class="text-[2rem] font-bold tracking-tight text-brand-bright">{{ price($design->price) }}</span>@if(!$design->is_free)<span class="font-mono text-[0.72rem] text-faint">one-time</span>@endif</div>
                 <p class="mt-2 text-[0.88rem] text-muted">{{ $design->is_free ? __('ui.design.free_note') : __('ui.design.paid_note') }}</p>
                 <dl class="mt-5 flex flex-col">
-                    @foreach([[__('ui.filters.style'), $design->category->name], [__('ui.filters.room'), $design->roomType->name], [__('ui.design.images'), $design->images->count()], ['Designer', $design->designer]] as [$k, $v])
+                    @foreach(array_filter([[__('ui.filters.style'), $design->category->name], [__('ui.filters.room'), $design->roomType->name], [__('ui.design.floor_plan'), $design->floorPlan?->name], [__('ui.filters.size'), $design->area_sqm ? $design->area_sqm.' m²' : null], [__('ui.design.images'), $design->images->count()], ['Designer', $design->designer]], fn ($row) => $row[1] !== null && $row[1] !== '') as [$k, $v])
                         <div class="border-t border-brand/[0.13] py-3 first:border-t-0 first:pt-0"><dt class="text-[0.72rem] uppercase tracking-[0.12em] text-faint">{{ $k }}</dt><dd class="mt-1 text-[0.93rem] font-medium">{{ $v }}</dd></div>
                     @endforeach
                 </dl>

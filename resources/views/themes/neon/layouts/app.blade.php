@@ -28,6 +28,7 @@
     @include('partials.footer')
     @include('partials.toasts')
     @include('partials.confirm-dialog')
+    @include('partials.image-lightbox')
     @stack('scripts')
 </body>
 </html>

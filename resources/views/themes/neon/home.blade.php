@@ -12,7 +12,17 @@
                 <div aria-hidden="true" class="pointer-events-none absolute -inset-8 -z-10 rounded-panel bg-[radial-gradient(closest-side,rgb(34_211_238/0.26),transparent_74%)] blur-[42px]"></div>
                 <div aria-hidden="true" class="absolute inset-0 -translate-x-3 translate-y-3 rounded-panel border border-brand/40 transition-transform duration-500 ease-out group-hover:-translate-x-1.5 group-hover:translate-y-1.5"></div>
                 <div class="relative overflow-hidden rounded-panel border border-brand/60 bg-panel shadow-panel">
-                    <img src="{{ thumb($site['heroImage'], 1400) }}" alt="" class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:aspect-[5/4]" fetchpriority="high">
+                    @php $slides = array_values(array_filter((array) ($site['heroImages'] ?? []))) ?: array_values(array_filter([$site['heroImage']])); @endphp
+                    <div class="relative aspect-[4/3] w-full sm:aspect-[5/4]" x-data="heroSlides({{ count($slides) }})" @mouseenter="paused = true" @mouseleave="paused = false">
+                        @foreach($slides as $i => $src)
+                            <img src="{{ thumb($src, 1400) }}" alt="" class="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.03]" :class="active === {{ $i }} ? 'opacity-100' : 'opacity-0'" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                        @endforeach
+                        @if(count($slides) > 1)
+                            <div class="absolute right-4 top-4 z-10 flex gap-1.5" role="tablist" aria-label="Hero slides">
+                                @foreach($slides as $i => $src)<button type="button" @click="go({{ $i }})" class="h-1.5 rounded-full bg-brand/40 transition-all" :class="active === {{ $i }} ? 'w-7 !bg-brand-bright' : 'w-3 hover:bg-brand/70'" aria-label="Slide {{ $i + 1 }}"></button>@endforeach
+                            </div>
+                        @endif
+                    </div>
                     <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-linear-to-t from-canvas/70 via-transparent to-brand/[0.08]"></div>
                     <span aria-hidden="true" class="pointer-events-none absolute left-4 top-4 size-6 border-l-2 border-t-2 border-brand/70"></span>
                     <span aria-hidden="true" class="pointer-events-none absolute bottom-4 right-4 size-6 border-b-2 border-r-2 border-brand/70"></span>

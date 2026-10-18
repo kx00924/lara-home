@@ -2,7 +2,7 @@
 @section('title', $title)
 
 @php
-    $activeCount = count($filters['category']) + count($filters['roomType']) + count($filters['tag']) + ($filters['price'] ? 1 : 0) + ($filters['featured'] ? 1 : 0);
+    $activeCount = count($filters['category']) + count($filters['roomType']) + count($filters['floorPlan']) + count($filters['tag']) + ($filters['price'] ? 1 : 0) + ($filters['featured'] ? 1 : 0) + ($filters['size'] ? 1 : 0) + ($filters['panorama'] ? 1 : 0);
     $url = fn (array $patch) => route('designs.index', array_filter(array_merge(request()->except('page'), $patch), fn ($v) => $v !== '' && $v !== null && $v !== []));
     $toggle = function (string $key, string $slug) use ($filters, $url) {
         $cur = $filters[$key];
@@ -36,6 +36,9 @@
                 <div class="hidden flex-wrap gap-2 lg:flex">
                     @foreach($filters['category'] as $s)<a href="{{ $toggle('category', $s) }}" class="chip chip-active">{{ $categories->firstWhere('slug', $s)?->name ?? $s }} <x-icon name="x" size="12" /></a>@endforeach
                     @foreach($filters['roomType'] as $s)<a href="{{ $toggle('roomType', $s) }}" class="chip chip-active">{{ $rooms->firstWhere('slug', $s)?->name ?? $s }} <x-icon name="x" size="12" /></a>@endforeach
+                    @foreach($filters['floorPlan'] as $s)<a href="{{ $toggle('floorPlan', $s) }}" class="chip chip-active">{{ $floorPlans->firstWhere('slug', $s)?->name ?? $s }} <x-icon name="x" size="12" /></a>@endforeach
+                    @if($filters['size'])<a href="{{ $url(['size' => '']) }}" class="chip chip-active">{{ $filters['size'] }} m² <x-icon name="x" size="12" /></a>@endif
+                    @if($filters['panorama'])<a href="{{ $url(['panorama' => '']) }}" class="chip chip-active"><x-icon name="view360" size="12" /> {{ __('ui.filters.panorama') }} <x-icon name="x" size="12" /></a>@endif
                     @foreach($filters['tag'] as $s)<a href="{{ $toggle('tag', $s) }}" class="chip chip-active">#{{ $s }} <x-icon name="x" size="12" /></a>@endforeach
                     @if($filters['price'])<a href="{{ $url(['price' => '']) }}" class="chip chip-active">{{ $filters['price'] === 'free' ? __('ui.filters.free') : __('ui.filters.paid') }} <x-icon name="x" size="12" /></a>@endif
                     @if($filters['featured'])<a href="{{ $url(['featured' => '']) }}" class="chip chip-active">{{ __('ui.home.featured') }} <x-icon name="x" size="12" /></a>@endif

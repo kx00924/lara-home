@@ -22,16 +22,19 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('components.pagination');
 
-        // Shared with every view: site settings + navigation taxonomy.
+        // Shared with every view: site settings + navigation taxonomy. Computed once per
+        // request (not once per process: tests and long-running servers reuse the process).
         View::composer('*', function ($view) {
-            static $shared = null;
+            $request = app()->bound('request') ? request() : null;
+            $shared = $request?->attributes->get('view.shared');
             if ($shared === null) {
                 $shared = ['site' => Setting::DEFAULTS, 'navCategories' => collect(), 'navRooms' => collect(), 'locales' => SetLocale::LOCALES];
                 if (Schema::hasTable('settings')) {
-                    $shared['site'] = Setting::allValues();
+                    $shared['site'] = array_merge(Setting::DEFAULTS, Setting::allValues());
                     $shared['navCategories'] = Category::active()->withCount(['designs' => fn ($q) => $q->where('published', true)])->get();
                     $shared['navRooms'] = RoomType::active()->withCount(['designs' => fn ($q) => $q->where('published', true)])->get();
                 }
+                $request?->attributes->set('view.shared', $shared);
             }
             $view->with($shared);
         });

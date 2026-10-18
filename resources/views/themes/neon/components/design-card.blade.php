@@ -8,7 +8,8 @@
             @elseif($owned)<span class="badge badge-glass"><x-icon name="unlock" size="11" /> {{ __('ui.design.owned') }}</span>
             @else<span class="badge badge-glass"><x-icon name="lock" size="11" /> {{ price($design->price) }}</span>@endif
         </span>
-        <span class="absolute right-3 top-3 grid size-[34px] -translate-y-1.5 place-items-center rounded-[9px] border border-brand/25 bg-canvas/60 text-brand-bright opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100"><x-icon name="arrow-right" size="15" class="-rotate-45" /></span>
+        @if($design->label?->image)<img src="{{ $design->label->image }}" alt="{{ $design->label->name }}" title="{{ $design->label->name }}" class="absolute right-3 top-3 max-h-9 w-auto drop-shadow-lg">@endif
+        <span class="absolute bottom-3 right-3 grid size-[34px] translate-y-1.5 place-items-center rounded-[9px] border border-brand/25 bg-canvas/60 text-brand-bright opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100"><x-icon name="arrow-right" size="15" class="-rotate-45" /></span>
     </div>
     <div class="flex flex-1 flex-col px-[22px] pb-5 pt-[18px]">
         <div class="mb-3 flex items-center justify-between gap-3">

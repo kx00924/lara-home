@@ -43,6 +43,10 @@
                 </div>
             </div>
             <a href="{{ route('designs.index', ['price' => 'free']) }}" class="nav-link">{{ __('ui.filters.free') }}</a>
+            <a href="{{ route('designs.index', ['panorama' => 1]) }}" class="nav-link {{ request()->boolean('panorama') ? 'nav-link-active' : '' }}">{{ __('ui.nav.panorama') }}</a>
+            <a href="{{ route('media.index', 'books') }}" class="nav-link {{ request()->is('books*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.books') }}</a>
+            <a href="{{ route('media.index', 'videos') }}" class="nav-link {{ request()->is('videos*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.videos') }}</a>
+            <a href="{{ route('requests.create') }}" class="nav-link {{ request()->routeIs('requests.*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.order') }}</a>
         </nav>
 
         <div class="flex items-center gap-1">
@@ -97,6 +101,10 @@
         <nav class="flex flex-col gap-1">
             <a href="{{ route('designs.index') }}" class="nav-link">{{ __('ui.nav.designs') }}</a>
             <a href="{{ route('designs.index', ['price' => 'free']) }}" class="nav-link">{{ __('ui.filters.free') }}</a>
+            <a href="{{ route('designs.index', ['panorama' => 1]) }}" class="nav-link">{{ __('ui.nav.panorama') }}</a>
+            <a href="{{ route('media.index', 'books') }}" class="nav-link">{{ __('ui.nav.books') }}</a>
+            <a href="{{ route('media.index', 'videos') }}" class="nav-link">{{ __('ui.nav.videos') }}</a>
+            <a href="{{ route('requests.create') }}" class="nav-link">{{ __('ui.nav.order') }}</a>
             <p class="label mt-3">{{ __('ui.nav.styles') }}</p>
             <div class="flex flex-wrap gap-2">@foreach($navCategories as $c)<a href="{{ route('designs.index', ['category' => $c->slug]) }}" class="chip">{{ $c->name }}</a>@endforeach</div>
             <p class="label mt-3">{{ __('ui.nav.rooms') }}</p>

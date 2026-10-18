@@ -27,6 +27,7 @@ class Setting extends Model
         'heroTitle' => 'Design a home that breathes.',
         'heroSubtitle' => 'Explore hundreds of photo-real interior concepts: Japandi, Zen Minimal, Modern Hanok and more. Preview free designs, unlock premium collections in every angle.',
         'heroImage' => '/images/library/photo-1616486338812-3dadae4b4ace.jpg',
+        'heroImages' => [], // several images turn the landing hero into an auto-playing slideshow
         'heroCtaText' => 'Explore designs',
         'announcement' => '',
         'activeTheme' => 'default',

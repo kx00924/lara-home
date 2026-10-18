@@ -46,6 +46,10 @@
                 </div>
             </div>
             <a href="{{ route('designs.index', ['price' => 'free']) }}" class="nav-link">{{ __('ui.filters.free') }}</a>
+            <a href="{{ route('designs.index', ['panorama' => 1]) }}" class="nav-link {{ request()->boolean('panorama') ? 'nav-link-active' : '' }}">{{ __('ui.nav.panorama') }}</a>
+            <a href="{{ route('media.index', 'books') }}" class="nav-link {{ request()->is('books*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.books') }}</a>
+            <a href="{{ route('media.index', 'videos') }}" class="nav-link {{ request()->is('videos*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.videos') }}</a>
+            <a href="{{ route('requests.create') }}" class="nav-link {{ request()->routeIs('requests.*') ? 'nav-link-active' : '' }}">{{ __('ui.nav.order') }}</a>
         </nav>
 
         <button @click="search = true" class="grid size-[42px] place-items-center rounded-[10px] border border-brand/25 bg-brand/[0.03] text-muted transition hover:border-brand/60 hover:text-brand-bright" aria-label="{{ __('ui.nav.search') }}"><x-icon name="search" size="17" /></button>
@@ -83,10 +87,15 @@
     </div>
 
     {{-- mobile drawer --}}
-    <div class="fixed inset-x-0 top-18 flex max-h-[calc(100vh-4.5rem)] flex-col gap-1.5 overflow-y-auto border-b border-brand/25 bg-canvas/[0.97] px-6 pb-7 pt-5 backdrop-blur-xl transition-all duration-300 lg:hidden" :class="open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-[120%] opacity-0'">
+    {{-- Hidden by default (static classes) so it never flashes open before Alpine runs on slow phones. --}}
+    <div class="invisible fixed inset-x-0 top-18 flex max-h-[calc(100vh-4.5rem)] -translate-y-[120%] flex-col gap-1.5 overflow-y-auto border-b border-brand/25 bg-canvas/[0.97] px-6 pb-7 pt-5 opacity-0 backdrop-blur-xl transition-all duration-300 lg:hidden" :class="open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-[120%] opacity-0'">
         <a href="{{ route('home') }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.home') }}</a>
         <a href="{{ route('designs.index') }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.designs') }}</a>
         <a href="{{ route('designs.index', ['price' => 'free']) }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.filters.free') }}</a>
+        <a href="{{ route('designs.index', ['panorama' => 1]) }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.panorama') }}</a>
+        <a href="{{ route('media.index', 'books') }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.books') }}</a>
+        <a href="{{ route('media.index', 'videos') }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.videos') }}</a>
+        <a href="{{ route('requests.create') }}" class="rounded-lg border border-transparent px-4 py-3.5 text-[1.02rem] font-medium text-muted">{{ __('ui.nav.order') }}</a>
         <p class="label mt-3">{{ __('ui.nav.styles') }}</p>
         <div class="flex flex-wrap gap-2">@foreach($navCategories as $c)<a href="{{ route('designs.index', ['category' => $c->slug]) }}" class="chip">{{ $c->name }}</a>@endforeach</div>
         <p class="label mt-3">{{ __('ui.nav.rooms') }}</p>
